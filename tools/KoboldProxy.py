@@ -726,8 +726,8 @@ def serve(helper,photo_backend_lease=None,backend_supervisor=None):
                     if not pipeline.lock.acquire(timeout=sfx_budget.remaining()):raise VideoServiceError('SFX queue deadline exceeded.','sfx_timeout',504)
                     try:
                         pipeline.begin('','sfx')
-                        output,report=generate_sfx(ROOT,cfg,sfx_payload,sfx_budget.remaining)
-                        data=output.read_bytes();sfx_budget.remaining()
+                        data, report = generate_sfx(ROOT, cfg, sfx_payload, sfx_budget.remaining, return_bytes=True)
+                        sfx_budget.remaining()
                         self.reply(data,content_type='audio/wav' if sfx_payload['response_format']=='wav' else 'audio/mpeg',headers={'Content-Disposition':'inline; filename="sfx.'+sfx_payload['response_format']+'"','X-SFX-Id':report['id'],'X-SFX-Seconds':str(report['actual_seconds']),'X-SFX-Generation-Seconds':str(round(report['generation_seconds'],4))})
                     except TimeoutError as error:raise VideoServiceError('SFX deadline exceeded.','sfx_timeout',504) from error
                     finally:pipeline.finish();pipeline.lock.release()

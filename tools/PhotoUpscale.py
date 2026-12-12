@@ -40,7 +40,9 @@ class PhotoUpscaler:
             self.input_name=self.session.get_inputs()[0].name
             if provider=='directml':assert self.session.get_providers()[0]=='DmlExecutionProvider'
         self.load_seconds=round(time.perf_counter()-start,4)
-        self.metadata=dict(model=str(self.model),model_sha256=hashlib.sha256(self.model.read_bytes()).hexdigest(),native_scale=self.scale,output_scale=self.output_scale,provider=provider,tile=self.tile,padding=self.padding,load_seconds=self.load_seconds)
+        with self.model.open('rb') as stream:
+            digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+        self.metadata=dict(model=str(self.model),model_sha256=digest,native_scale=self.scale,output_scale=self.output_scale,provider=provider,tile=self.tile,padding=self.padding,load_seconds=self.load_seconds)
         self.metadata['adapter']=getattr(self,'adapter',None)
         self.metadata['openvino_device']=getattr(self,'ov_device',None)
     def run_tensor(self,arr):

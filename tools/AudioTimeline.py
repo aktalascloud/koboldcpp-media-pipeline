@@ -75,16 +75,21 @@ def render(supervisor,root,folder,cfg,options,budget,metadata):
             from SfxService import native_clip
             native_clip(root,cfg,track['prompt'],max(.25,length),track.get('seed',424242+index),target,budget.remaining)
         if not target.is_file() or target.stat().st_size<44:raise RuntimeError('Пустой звук дорожки')
-        probe=subprocess.run([str(root/'runtime/ffmpeg/ffmpeg.exe'),'-hide_banner','-i',str(target)],capture_output=True,text=True,errors='replace',timeout=min(30,budget.remaining()))
-        match=re.search(r'Duration:\s*(\d+):(\d+):([0-9.]+)',probe.stderr)
-        if not match:raise RuntimeError('Не удалось определить длительность аудиодорожки')
-        actual=int(match[1])*3600+int(match[2])*60+float(match[3]);speed=1.
-        if kind=='speech':
-            with wave.open(str(target),'rb') as wav:actual=wav.getnframes()/wav.getframerate()
+        speed = 1.
+        if kind == 'speech':
+            with wave.open(str(target), 'rb') as wav:
+                actual = wav.getnframes() / wav.getframerate()
+        else:
+            probe=subprocess.run([str(root/'runtime/ffmpeg/ffmpeg.exe'),'-hide_banner','-i',str(target)],capture_output=True,text=True,errors='replace',timeout=min(30,budget.remaining()))
+            match=re.search(r'Duration:\s*(\d+):(\d+):([0-9.]+)',probe.stderr)
+            if not match:raise RuntimeError('Не удалось определить длительность аудиодорожки')
+            actual=int(match[1])*3600+int(match[2])*60+float(match[3])
         if kind=='speech' and actual>length+1/48000:
             speed=actual/length
             if track.get('fit','natural')!='stretch' or not .5<=speed<=2:raise ValueError('Речь не помещается в таймкод. Увеличьте интервал или явно задайте fit=stretch (до2×); речь не обрезается молча.')
-        paths.append((target,track,speed));reports.append({k:track.get(k) for k in ('kind','start','end','volume','speaker_id','voice')}|{'source_seconds':actual,'render_seconds':time.perf_counter()-tick,'sha256':hashlib.sha256(target.read_bytes()).hexdigest()})
+        with target.open('rb') as stream:
+            digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+        paths.append((target,track,speed));reports.append({k:track.get(k) for k in ('kind','start','end','volume','speaker_id','voice')}|{'source_seconds':actual,'render_seconds':time.perf_counter()-tick,'sha256':digest})
     ffmpeg=str(root/'runtime/ffmpeg/ffmpeg.exe');command=[ffmpeg,'-hide_banner','-loglevel','error','-nostdin','-y','-i',str(folder/'video.mp4')];filters=[]
     for i,(path,track,speed) in enumerate(paths,1):
         command+=['-i',str(path)];length=track['end']-track['start'];delay=round(track['start']*1000)

@@ -78,22 +78,28 @@ def process_video(source,destination,root,model='clearreality',faces=False,tempo
                     core={'Conv','ConvTranspose','Gemm','MatMul'}
                     face_gpu_report=dict(dml_nodes=sum(e.get('args',{}).get('provider')=='DmlExecutionProvider' for e in events),cpu_core_nodes=[e.get('args',{}).get('op_name') for e in events if e.get('args',{}).get('provider')=='CPUExecutionProvider' and e.get('args',{}).get('op_name') in core])
                     if face_report['attempted_faces'] and (not face_gpu_report['dml_nodes'] or face_gpu_report['cpu_core_nodes']):raise RuntimeError('Face core did not stay on DirectML: '+str(face_gpu_report))
-                base=np.asarray(before).astype(np.float32);candidate=np.asarray(enhanced).astype(np.float32);delta=candidate-base
-                gray=cv2.cvtColor(np.asarray(before),cv2.COLOR_RGB2GRAY);small=cv2.resize(gray,(max(16,size[0]//4),max(16,size[1]//4)))
-                if previous_gray is not None and previous_delta is not None and face_report['processed_faces'] and temporal_faces:
-                    if float(np.mean(cv2.absdiff(small,previous_gray)))<30:
-                        flow=cv2.calcOpticalFlowFarneback(small,previous_gray,None,.5,3,15,3,5,1.2,0)
-                        flow=cv2.resize(flow,size);flow[:,:,0]*=size[0]/small.shape[1];flow[:,:,1]*=size[1]/small.shape[0]
-                        if remap_grid is None:
-                            remap_grid=np.indices((size[1],size[0]),dtype=np.float32)
-                        yy,xx=remap_grid
-                        warped=cv2.remap(previous_delta,xx+flow[:,:,0],yy+flow[:,:,1],cv2.INTER_LINEAR,borderMode=cv2.BORDER_CONSTANT)
-                        mask=np.max(np.abs(delta),axis=2)>0
-                        smooth=delta.copy();smooth[mask]=(1-temporal_faces)*delta[mask]+temporal_faces*warped[mask]
-                        proposed=Image.fromarray(np.rint(np.clip(base+smooth,0,255)).astype(np.uint8))
-                        if all(guard.similarity(before,proposed,f)>=face_similarity for f in face_report['faces'] if f['applied']):enhanced=proposed
-                        else:temporal_reverted=True
-                previous_delta=np.asarray(enhanced).astype(np.float32)-base;previous_gray=small
+                if temporal_faces:
+                    pixels_before = np.asarray(before)
+                    base = pixels_before.astype(np.float32)
+                    delta = np.subtract(np.asarray(enhanced), base)
+                    gray=cv2.cvtColor(pixels_before,cv2.COLOR_RGB2GRAY);small=cv2.resize(gray,(max(16,size[0]//4),max(16,size[1]//4)))
+                    if previous_gray is not None and previous_delta is not None and face_report['processed_faces']:
+                        if float(np.mean(cv2.absdiff(small,previous_gray)))<30:
+                            flow=cv2.calcOpticalFlowFarneback(small,previous_gray,None,.5,3,15,3,5,1.2,0)
+                            flow=cv2.resize(flow,size);flow[:,:,0]*=size[0]/small.shape[1];flow[:,:,1]*=size[1]/small.shape[0]
+                            if remap_grid is None:
+                                remap_grid=np.indices((size[1],size[0]),dtype=np.float32)
+                            yy,xx=remap_grid
+                            warped=cv2.remap(previous_delta,xx+flow[:,:,0],yy+flow[:,:,1],cv2.INTER_LINEAR,borderMode=cv2.BORDER_CONSTANT)
+                            mask=np.max(np.abs(delta),axis=2)>0
+                            smooth=delta.copy();smooth[mask]=(1-temporal_faces)*delta[mask]+temporal_faces*warped[mask]
+                            proposed=Image.fromarray(np.rint(np.clip(base+smooth,0,255)).astype(np.uint8))
+                            if all(guard.similarity(before,proposed,f)>=face_similarity for f in face_report['faces'] if f['applied']):
+                                enhanced = proposed
+                                delta = np.subtract(np.asarray(enhanced), base)
+                            else:temporal_reverted=True
+                    previous_delta = delta
+                    previous_gray = small
                 face_seconds=time.perf_counter()-begin
             if index==0 and diagnostic_frames:
                 original.save(destination/'input-first.png');before.save(destination/'sr-first.png');enhanced.save(destination/'output-first.png')

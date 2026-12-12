@@ -383,7 +383,9 @@ def finish_native_video(answer: dict, plan: dict, output_dir: str | Path,
     if not temporary.is_file() or temporary.stat().st_size == 0:
         raise RuntimeError('Empty MP4 output')
     output_bytes=temporary.stat().st_size
-    output_sha256=hashlib.sha256(temporary.read_bytes()).hexdigest()
+    with temporary.open('rb') as stream:
+        digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+    output_sha256=digest
     if deadline is not None and clock()>=deadline:fail_deadline('Total video deadline exhausted before MP4 publication; work file retained')
     os.replace(temporary, final_file)
     report.update(status='completed', encoder_seconds=clock()-started,

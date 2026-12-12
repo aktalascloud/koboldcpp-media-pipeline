@@ -32,7 +32,9 @@ class Upscaler:
         if provider=='directml' and self.session.get_providers()[0]!='DmlExecutionProvider':raise RuntimeError('DirectML provider not active')
         inp=self.session.get_inputs()[0];self.input_name=inp.name
         if inp.type!='tensor(float)':raise ValueError('This runtime deliberately uses FP32 models')
-        self.metadata=dict(model=str(self.model),model_sha256=hashlib.sha256(self.model.read_bytes()).hexdigest(),ort_version=ort.__version__,providers=self.session.get_providers(),input_name=inp.name,input_shape=inp.shape,output_shapes=[o.shape for o in self.session.get_outputs()],load_seconds=self.load_seconds,tile=tile,padding=padding)
+        with self.model.open('rb') as stream:
+            digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+        self.metadata=dict(model=str(self.model),model_sha256=digest,ort_version=ort.__version__,providers=self.session.get_providers(),input_name=inp.name,input_shape=inp.shape,output_shapes=[o.shape for o in self.session.get_outputs()],load_seconds=self.load_seconds,tile=tile,padding=padding)
         self.metadata['adapter']=adapter
     def run_tensor(self,arr):
         # Input and output follow the released models' RGB/NCHW [0,1] convention.

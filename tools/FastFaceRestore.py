@@ -56,7 +56,9 @@ class Restorer:
             self.session=ort.InferenceSession(source,sess_options=options,providers=providers)
         if provider=='directml' and self.session.get_providers()[0]!='DmlExecutionProvider':raise RuntimeError('DirectML not active')
         self.inputs=self.session.get_inputs();self.output_name=self.session.get_outputs()[0].name;self.load_seconds=round(time.perf_counter()-start,4)
-        self.metadata=dict(model=str(self.path),model_sha256=hashlib.sha256(self.path.read_bytes()).hexdigest(),provider=provider,ort_version=ort.__version__,load_seconds=self.load_seconds,inputs=[dict(name=i.name,type=i.type,shape=i.shape) for i in self.inputs])
+        with self.path.open('rb') as stream:
+            digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+        self.metadata=dict(model=str(self.path),model_sha256=digest,provider=provider,ort_version=ort.__version__,load_seconds=self.load_seconds,inputs=[dict(name=i.name,type=i.type,shape=i.shape) for i in self.inputs])
         self.metadata['adapter']=adapter
         self.metadata['in_memory_frozen_initializers']=frozen
     def restore_crop(self,crop,fidelity):

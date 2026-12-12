@@ -90,7 +90,7 @@ def _native_batch(root,cfg,prompt,folder,chunks,remaining):
             source.rename(target)
     return True
 
-def generate(root,cfg,payload,remaining):
+def generate(root, cfg, payload, remaining, *, return_bytes=False):
     from BackendSupervisor import write_json
     p=validate(payload);root=Path(root).resolve();job_id=uuid.uuid4().hex;folder=root/'RESULTS/generated/sfx'/job_id;folder.mkdir(parents=True)
     began=time.perf_counter();chunks=[];left=p['duration'];index=0
@@ -118,7 +118,8 @@ def generate(root,cfg,payload,remaining):
     if p['response_format']=='mp3':
         output=folder/'audio.mp3';subprocess.run([str(root/'runtime/ffmpeg/ffmpeg.exe'),'-v','error','-nostdin','-y','-i',str(wav),'-c:a','libmp3lame','-q:a','2',str(output)],check=True,timeout=remaining(),stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
     remaining()
-    meta={'id':job_id,'backend':'sa3.cpp CPU Haswell','requested_seconds':p['duration'],'actual_seconds':actual,'format':p['response_format'],'sample_rate':48000,'channels':2,'native_chunks':len(parts),'steps_per_chunk':8,'seed':p['seed'],'generation_seconds':time.perf_counter()-began,'bytes':output.stat().st_size,'sha256':hashlib.sha256(output.read_bytes()).hexdigest(),'gpu_model_switched':False}
+    data = output.read_bytes()
+    meta={'id':job_id,'backend':'sa3.cpp CPU Haswell','requested_seconds':p['duration'],'actual_seconds':actual,'format':p['response_format'],'sample_rate':48000,'channels':2,'native_chunks':len(parts),'steps_per_chunk':8,'seed':p['seed'],'generation_seconds':time.perf_counter()-began,'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest(),'gpu_model_switched':False}
     write_json(folder/'metadata.json',meta)
     for path in parts:path.unlink(missing_ok=True)
-    return output,meta
+    return (data if return_bytes else output), meta
