@@ -26,8 +26,8 @@
     },
     {
       "name": "koboldcpp-windows-haswell-vulkan.zip",
-      "sha256": "3beac8670d8d88ee6af323fa9e3ef3a881c886f9a98699a90f75c2f59ed19aeb",
-      "url": "https://github.com/aktalascloud/koboldcpp-avx2-vulkan-numa/releases/download/v1.127-20261212-c6bf62bf/koboldcpp-windows-haswell-vulkan.zip",
+      "sha256": "fa6421a6dd1abcc879acb1c7341878e828b82cdfc48021c65f5df673e026381d",
+      "url": "https://github.com/aktalascloud/koboldcpp-avx2-vulkan-numa/releases/download/v1.127-20261214-d7e2d9b5/koboldcpp-windows-haswell-vulkan.zip",
       "extract_prefixes": [
         "koboldcpp-nocuda.exe",
         "LICENSE.md",
