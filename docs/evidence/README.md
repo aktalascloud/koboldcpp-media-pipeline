@@ -6,6 +6,7 @@ Current release checks and their scope are listed in the [release notes](../../R
 
 | Date | Evidence / Данные |
 |---|---|
+| 2026-12-14 | [MOSS · 28 renders and one Normal API check / 28 кадров и проверка Normal](moss-2026-12-14.md) |
 | 2026-11-18 | [LightVAE-Pro and SA3](lowlevel-media-20261118.json) · [Video post and RIFE](video-post-ab-20261118.json) |
 | 2026-11-16 | [Calibration on RX 580 / Haswell][calibration] |
 | 2026-11-11 | [FFmpeg installation][ffmpeg] |
