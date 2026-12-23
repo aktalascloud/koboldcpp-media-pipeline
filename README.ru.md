@@ -1,12 +1,12 @@
 # KoboldCpp Media Pipeline
 
-[English](README.md) · [Скачать](https://github.com/aktalascloud/koboldcpp-media-pipeline/releases/latest) · [API](docs/UNIFIED-API.md) · [Core](https://github.com/aktalascloud/koboldcpp-avx2-vulkan-numa/releases/tag/v1.127-20261220-1f05aed0)
+[English](README.md) · [Скачать](https://github.com/aktalascloud/koboldcpp-media-pipeline/releases/latest) · [API](docs/UNIFIED-API.md) · [Core](https://github.com/aktalascloud/koboldcpp-avx2-vulkan-numa/releases/tag/v1.127.1-20261223-157887c2)
 
 Единый API для Windows. MOSS остаётся в памяти для фото, Wan и YuE2 загружаются по запросу, SA3 создаёт звуковые эффекты на CPU.
 
 **Запуск**. Распакуйте `media-pipeline-code.zip`, выполните `Setup.ps1` по [инструкции](docs/BUILD.md) и откройте `KoboldCpp.exe`. Для соседней установки используйте `Start-Local.cmd`. [Зависимости и SHA-256](release-assets.json) · [Модели](https://huggingface.co/TalasCloud)
 
-**20 декабря 2026**. Установщик загружает Core `1f05aed0` с обновлёнными движками Stable Diffusion и ACE Music. [Проверки и ограничения](https://github.com/aktalascloud/koboldcpp-avx2-vulkan-numa/blob/v1.127-20261220-1f05aed0/results/mainstream-2026-12-20.md)
+**23 декабря 2026**. Установщик загружает Core 1.127.1 `157887c2` с поддержкой ACE-Step 1.5. Музыкальный профиль сохранён. [Проверки и ограничения](https://github.com/aktalascloud/koboldcpp-avx2-vulkan-numa/blob/v1.127.1-20261223-157887c2/results/mainstream-2026-12-23.md)
 
 [Сравнение MOSS](docs/evidence/moss-2026-12-14.md) · 28 кадров на двух моделях с шестью вариантами LoRA и отдельная проверка Normal через API.
 
