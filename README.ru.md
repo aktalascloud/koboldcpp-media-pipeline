@@ -1,5 +1,7 @@
 # KoboldCpp Media Pipeline
 
+> **Репозиторий архивирован.** Обновлений и новых релизов здесь больше не будет. Разработка продолжается в [Nekko Polaris](https://github.com/aktalascloud/nekko-agent).
+
 [English](README.md) · [Скачать](https://github.com/aktalascloud/koboldcpp-media-pipeline/releases/latest) · [API](docs/UNIFIED-API.md) · [Core](https://github.com/aktalascloud/koboldcpp-avx2-vulkan-numa/releases/tag/v1.127.1-20261223-157887c2)
 
 Единый API для Windows. MOSS остаётся в памяти для фото, Wan и YuE2 загружаются по запросу, SA3 создаёт звуковые эффекты на CPU.
